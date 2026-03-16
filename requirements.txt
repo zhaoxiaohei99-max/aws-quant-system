@@ -1,0 +1,7 @@
+boto3
+botocore
+requests
+yfinance
+pandas
+numpy
+pandas_ta

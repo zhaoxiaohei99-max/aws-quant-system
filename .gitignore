@@ -1,0 +1,14 @@
+.env
+*.pem
+__pycache__/
+*.pyc
+venv/
+.venv/
+.python-version
+.DS_Store
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
