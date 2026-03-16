@@ -79,3 +79,29 @@ python Merge_Feed.py
 - **No secrets in repo**: API keys are expected to be in SSM (recommended) or provided via your own secure mechanism.
 - **Data format stability**: JSON keys are kept stable to avoid breaking downstream consumers.
 
+## System Architecture
+
+```mermaid
+graph TD
+    EB[⏰ EventBridge Scheduler\nMon-Fri, 22:00 UTC] -->|Start Instance| EC2
+
+    subgraph EC2 Instance
+        SH[run_pipeline.sh\nFailsafe delay 5min]
+        ME[Macro_Engine.py]
+        MK[Market_Events.py]
+        ST[Stock_Technicals.py]
+        SA[Strategy_Architect.py]
+        MF[Merge_Feed.py]
+        SH --> ME
+        SH --> MK
+        ME --> ST
+        ST --> SA
+        SA --> MF
+    end
+
+    SSM[🔒 SSM Parameter Store\nAPI Keys - KMS Encrypted] -->|Fetch keys| EC2
+    EC2 -->|Read / Write JSON| S3[(📦 S3 Data Lake)]
+    MF -->|Daily briefing URL| SNS[📧 SNS Email Notification]
+    EC2 -->|Auto shutdown\nFinOps 97% cost reduction| OFF[💤 Instance Stopped]
+```
+
